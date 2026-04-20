@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>GassKerjain</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        text-align: center;
+        padding: 20px;
+        color: white;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+    }
+    input, button, textarea {
+        padding: 10px;
+        margin: 5px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+    button {
+        background: #4facfe;
+        color: white;
+        cursor: pointer;
+    }
+    .task {
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 10px;
+    }
+    .done {
+        background: #d4edda;
+    }
+    .points {
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .motivasi {
+        color: green;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<header>🚀 GassKerjain</header>
+
+<div class="container">
+
+<h3>Tambah Tugas</h3>
+<input type="text" id="taskInput" placeholder="Nama tugas">
+<input type="date" id="deadline">
+<br>
+<button onclick="addTask()">Tambah</button>
+
+<h3>Timer Fokus</h3>
+<input type="number" id="timerInput" placeholder="Menit">
+<button onclick="startTimer()">Mulai</button>
+<p id="timerDisplay"></p>
+<p class="motivasi" id="motivasiText"></p>
+
+<h3>Daftar Tugas</h3>
+<div id="taskList"></div>
+
+<h3>Total Poin: <span class="points" id="points">0</span></h3>
+
+<h3>Analisis Waktu</h3>
+<p id="analisis"></p>
+
+</div>
+
+<script>
+let tasks = [];
+let points = 0;
+
+function addTask() {
+    let taskName = document.getElementById("taskInput").value;
+    let deadline = document.getElementById("deadline").value;
+
+    if (!taskName || !deadline) {
+        alert("Isi semua!");
+        return;
+    }
+
+    let task = {
+        name: taskName,
+        deadline: deadline,
+        done: false,
+        jurnal: "",
+        foto: ""
+    };
+
+    tasks.push(task);
+    renderTasks();
+}
+
+function renderTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    let today = new Date();
+
+    tasks.forEach((task, index) => {
+        let deadlineDate = new Date(task.deadline);
+        let diff = (deadlineDate - today) / (1000*60*60*24);
+
+        let reminder = diff <= 1 && !task.done ? "⚠️ Deadline besok!" : "";
+
+        let div = document.createElement("div");
+        div.className = "task " + (task.done ? "done" : "");
+
+        div.innerHTML = `
+            <b>${task.name}</b><br>
+            Deadline: ${task.deadline} ${reminder}<br>
+
+            ${task.done ? "<b>✔ Selesai</b>" : 
+            `<button onclick="completeTask(${index})">Selesai</button>`}
+
+            <br><br>
+            <textarea placeholder="Jurnal..." onchange="saveJournal(${index}, this.value)">${task.jurnal}</textarea>
+            <br>
+            <input type="file" onchange="uploadFoto(${index}, this)">
+            <br>
+            ${task.foto ? `<img src="${task.foto}" width="100">` : ""}
+        `;
+
+        list.appendChild(div);
+    });
+
+    updateAnalisis();
+}
+
+function completeTask(index) {
+    tasks[index].done = true;
+    points += 10;
+    document.getElementById("points").innerText = points;
+    alert("🔥 Mantap! Kamu produktif hari ini!");
+    renderTasks();
+}
+
+function saveJournal(index, value) {
+    tasks[index].jurnal = value;
+}
+
+function uploadFoto(index, input) {
+    let file = input.files[0];
+    let reader = new FileReader();
+
+    reader.onload = function(e) {
+        tasks[index].foto = e.target.result;
+        renderTasks();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+function startTimer() {
+    let minutes = document.getElementById("timerInput").value;
+    let time = minutes * 60;
+    let display = document.getElementById("timerDisplay");
+    let motivasi = document.getElementById("motivasiText");
+
+    motivasi.innerText = "🔥 Fokus! Jangan buka sosmed dulu!";
+
+    let interval = setInterval(() => {
+        let min = Math.floor(time / 60);
+        let sec = time % 60;
+
+        display.innerText = min + ":" + (sec < 10 ? "0" : "") + sec;
+
+        time--;
+
+        if (time < 0) {
+            clearInterval(interval);
+            display.innerText = "Selesai!";
+            motivasi.innerText = "🎉 Kerja bagus! Kamu luar biasa!";
+            points += 5;
+            document.getElementById("points").innerText = points;
+        }
+    }, 1000);
+}
+
+function updateAnalisis() {
+    let total = tasks.length;
+    let done = tasks.filter(t => t.done).length;
+
+    let text = "";
+
+    if (total === 0) {
+        text = "Belum ada aktivitas.";
+    } else {
+        let persen = (done/total)*100;
+
+        if (persen > 70) {
+            text = "🔥 Manajemen waktumu BAGUS!";
+        } else if (persen > 40) {
+            text = "⚡ Lumayan, tapi bisa lebih baik!";
+        } else {
+            text = "❗ Kamu perlu lebih disiplin!";
+        }
+    }
+
+    document.getElementById("analisis").innerText = text;
+}
+</script>
+
+</body>
+</html>
